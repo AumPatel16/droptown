@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Droptown film set</title><link rel="stylesheet" href="../css/style.css">
+<style>
+#set{position:fixed;inset:0;overflow:hidden}#set>*{position:absolute;will-change:transform,opacity}
+.cap{z-index:5;left:50%;bottom:5.4rem;max-width:150rem;padding:1.3rem 3rem 1.5rem;border-radius:1.4rem;background:rgba(14,34,46,.9);color:var(--paper);font:700 4.4rem/1.2 var(--display);text-align:center;width:max-content}
+.head{left:50%;top:9rem;width:max-content;padding:2rem 4.4rem 2.4rem;border-radius:2rem;background:var(--red);color:#fff;font:700 6.6rem/1.05 var(--display);text-align:center;box-shadow:var(--sh)}
+.tagx{padding:1.2rem 2.4rem 1.4rem;border-radius:1.4rem;background:var(--ink);color:var(--paper);font:700 4.6rem/1 var(--display);white-space:nowrap;box-shadow:var(--sh)}.tagx.g{background:var(--gold);color:var(--ink)}.tagx.r{background:var(--red);color:#fff}
+.shade{inset:0;background:rgba(10,28,40,.74)}.mid{left:50%;top:44%}.film-row{display:flex;gap:2.6rem}
+.pow{width:39rem;background:var(--paper);color:var(--ink);border-radius:1.8rem;overflow:hidden;box-shadow:var(--sh);text-align:center}.pow .pic{width:100%;height:27rem;border-radius:0;background-size:112%;background-position:50% 20%}.pow b{display:block;font:700 4.4rem/1.1 var(--display);padding:1.6rem 1rem .4rem}.pow i{display:block;font:500 2.5rem/1.3 var(--body);padding:0 1.6rem 2rem;color:var(--ink2)}
+.big{font:700 24rem/.9 var(--display);letter-spacing:-.045em;color:var(--paper);text-shadow:0 .9rem 0 var(--ink),0 1.6rem 4rem rgba(10,28,40,.4);white-space:nowrap;left:50%;top:22rem}.big span{display:inline-block}.big .o{color:var(--red);transform:translateY(.16em) rotate(-10deg)}
+.who{width:42rem;min-height:26rem;background:#6b3fa8;color:#fff;border-radius:1.8rem;padding:3.4rem 2.6rem;box-shadow:var(--sh);text-align:center;display:grid;align-content:center;gap:1.6rem}.who b{font:700 5rem/1.05 var(--display);color:#ffe08a}.who i{font:600 3.5rem/1.25 var(--body);font-style:normal}
+.hand{width:15rem;text-align:center;color:#fff;font:700 9rem/1 var(--display)}.hand .chip{width:9rem;height:9rem;font-size:4.4rem;margin:0 auto 1.4rem}
+</style></head><body>
+<canvas id="sky"></canvas><div id="set"></div>
+<script>var __s = 7; Math.random = function () { __s = (__s * 16807) % 2147483647; return __s / 2147483647; };</script>
+<script src="../js/engine.js"></script><script src="../js/gl.js"></script><script src="../js/world.js"></script><script src="../js/audio.js"></script><script src="film.js"></script>
+</body></html>

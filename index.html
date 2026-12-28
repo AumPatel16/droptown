@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Droptown: the falling city board game</title>
+<meta name="claude:search" content="Droptown is a board game for 3 to 10 players, played together on one TV or shared screen. Players roll dice, build houses on floating islands, bluff about secret Homes, and vote one district out of the sky each round. Phones work as secret ballots and cards. Has a narrated how-to-play video, 3D city, computer players. Like Monopoly meets a social deduction party game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A TV board game for 3 to 10 players. Every round, the table votes one district out of the sky.">
+<meta name="theme-color" content="#142b38">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142b38'/%3E%3Cpath d='M10 26h44l-8 12-14 18-14-18z' fill='%23e4482f'/%3E%3Cpath d='M22 26V14h20v12z' fill='%23fbf1dc'/%3E%3Cpath d='M18 15 32 5l14 10z' fill='%23f2b41f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky" aria-label="The floating city"></canvas>
+<div id="labels"></div>
+<aside id="players" aria-label="Players"></aside>
+<header id="top"></header>
+<section id="dock" aria-live="polite"></section>
+<div id="banner" aria-live="assertive"></div>
+<div id="stage"></div>
+<div id="screen"></div>
+<div id="film" hidden>
+  <video id="video" playsinline preload="auto" src="media/how-to-play.mp4"></video>
+  <button class="btn ghost" id="skip">Skip video</button>
+</div>
+<div id="modal"></div>
+<div id="fly" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+<script src="js/engine.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/net.js"></script>
+<script src="js/phones.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

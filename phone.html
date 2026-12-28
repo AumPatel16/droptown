@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Droptown phone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#142b38">
+<style>
+:root{--ink:#142b38;--ink2:#48626f;--paper:#fbf1dc;--card:#fffaf0;--line:#dccaa3;--red:#d9402a;--gold:#f0ae2b;--green:#2f8a55;--c:#f0ae2b;--ct:#142b38;--display:Futura,Jost,"Century Gothic","Avenir Next","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--ink);font:500 17px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,b,button,.num{font-family:var(--display);font-weight:700;line-height:1.12}
+h1{font-size:26px}h2{font-size:23px;text-wrap:balance}h3{font-size:18px}p{text-wrap:pretty}
+button{font-size:17px;color:inherit;border:0;background:none;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.42}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px;color:var(--paper);padding:max(12px,env(safe-area-inset-top)) 16px 12px}
+header .who{flex:1;min-width:0}header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header small{display:block;opacity:.8;font-size:14px}
+header .num{font-size:24px;display:flex;align-items:center;gap:6px}
+.coin{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 36% 32%,#ffe9a8 0 12%,var(--gold) 38%,#d18a15);flex:none}
+.chip{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 22px/1 var(--display);background:var(--c);color:var(--ct);flex:none}
+.chip.s{width:30px;height:30px;font-size:15px}
+#net{background:var(--red);color:#fff;text-align:center;font-size:15px;padding:6px 12px}
+main{flex:1;min-height:0;overflow-y:auto;background:var(--paper);border-radius:22px 22px 0 0;padding:18px 16px 24px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:56px;text-align:center;font-size:15px;color:var(--ink2);position:relative}
+nav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+nav .dot{position:absolute;top:9px;right:calc(50% - 30px);width:10px;height:10px;border-radius:50%;background:var(--red)}
+.btn{min-height:52px;border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--line);padding:10px 18px;text-align:center;width:100%}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn.go{background:var(--red);color:#fff;box-shadow:0 3px 0 #9c2716}
+.btn.on{background:var(--ink);color:#fff;box-shadow:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.timer{font:700 40px/1 var(--display);font-variant-numeric:tabular-nums}.timer.low{color:var(--red)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vote{display:flex;align-items:center;gap:14px;width:100%;min-height:86px;border-radius:16px;background:var(--card);box-shadow:0 3px 0 var(--line);padding:8px 14px 8px 8px}
+.vote .p{width:78px;height:70px;border-radius:11px}
+.vote span.t{flex:1;min-width:0}.vote h3{font-size:20px}.vote small{display:block;font:500 14px/1.3 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink2);margin-top:3px}
+.vote[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--gold)}.vote[aria-pressed=true] small{color:#d8e2e6}
+.vote .tick{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);flex:none;display:grid;place-items:center;font-size:17px}.vote[aria-pressed=true] .tick{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.p{background-size:cover;background-position:50% 42%;background-color:#1f7f80;flex:none;display:block}
+.note{border-radius:14px;padding:12px 14px;background:var(--card);border:1px solid var(--line)}
+.note.warn{background:#ffe3d8;border-color:#f0a68f}.note.good{background:#dff0e2;border-color:#9bcaa8}
+.hold{flex:1;min-height:340px;border-radius:20px;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center;padding:12px;touch-action:none;width:100%;font-family:inherit}
+.hold *{pointer-events:none}.half{flex:1;min-height:0;border-radius:13px;overflow:hidden;background:var(--card);color:var(--ink);display:flex;text-align:left;align-items:stretch}
+.half .p{width:34%}.half div{padding:10px 13px;align-self:center;flex:1}.half b{font-size:15px}.half h2{font-size:21px;margin:1px 0}.half p{font:500 14.5px/1.35 "Avenir Next",Avenir,system-ui,sans-serif}
+.sv b{color:var(--green)}.sk b{color:#c2351f}.ch b{color:#6b3fa8}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.person{min-height:48px;border-radius:12px;background:var(--card);box-shadow:0 2px 0 var(--line);padding:7px 9px;display:flex;align-items:center;gap:8px;font-size:15px;overflow:hidden}
+.people.two{grid-template-columns:1fr 1fr}.person small{display:block;font:500 13px/1.1 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink2)}
+.person>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--gold)}
+.queue{display:flex;flex-wrap:wrap;gap:8px 6px}.q{display:flex;flex-direction:column;align-items:center;gap:3px;width:44px}.q .chip{width:36px;height:36px;font-size:18px}.q small{font:700 13px/1.1 var(--display);min-height:14px}.q.done .chip{opacity:.35}.q.done small{color:#23743c}.q.now .chip{box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--c)}.q.now small{color:var(--red)}.when{font-weight:600}
+.mychar{background:var(--gold);box-shadow:0 3px 0 #b57c12;flex:none}.mychar small{display:block;font:500 14px/1.3 "Avenir Next",Avenir,system-ui,sans-serif;margin-top:2px}
+.step{display:flex;align-items:center;gap:10px}.step .num{flex:1;text-align:center;font-size:32px;display:flex;align-items:center;justify-content:center;gap:8px}.step .btn{width:60px;flex:none;font-size:24px;padding:0}
+select,input{font-family:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:50px;padding:8px 12px;width:100%;user-select:text;-webkit-user-select:text}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:11px 13px;display:flex;gap:12px;align-items:flex-start}
+.item>div{flex:1;min-width:0}.item p{font-size:15px;color:var(--ink2)}.item.gone{opacity:.45}.item .p{width:52px;height:52px;border-radius:10px}
+.tag{display:inline-block;border-radius:7px;background:var(--red);color:#fff;font:700 13px/1 var(--display);padding:4px 7px;margin-left:5px;vertical-align:2px}.tag.d{background:var(--ink)}
+.seg{display:flex;background:var(--card);border-radius:12px;border:2px solid var(--line);padding:3px}.seg button{flex:1;min-height:42px;border-radius:9px;text-align:center;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media (max-height:620px),(max-width:340px){.hold{padding:8px;gap:7px}.half .p{width:27%}.half div{padding:5px 11px}.half b{font-size:13px}.half h2{font-size:18px}.half p{font-size:13px;line-height:1.25}}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px}
+.sub{color:var(--ink2);font-size:15.5px}
+.throw{flex:1;min-height:210px;max-height:420px;border-radius:24px;background:var(--red);color:#fff;box-shadow:0 6px 0 #9c2716;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:700 34px/1 var(--display);width:100%}
+.throw:active{transform:translateY(4px);box-shadow:0 2px 0 #9c2716}
+.dice{display:flex;gap:18px;justify-content:center}.dice svg{width:min(26vw,104px);height:auto;display:block;filter:drop-shadow(0 4px 0 rgba(10,28,40,.22))}
+.throw .dice svg:first-child{transform:rotate(-9deg)}.throw .dice svg:last-child:not(:first-child){transform:rotate(7deg)}
+.dice.go svg{animation:tumble .55s linear infinite}.dice.go svg:last-child{animation-duration:.7s;animation-direction:reverse}
+@keyframes tumble{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-22px) rotate(100deg)}50%{transform:translateY(0) rotate(180deg)}75%{transform:translateY(-14px) rotate(275deg)}100%{transform:translateY(0) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.dice.go svg{animation:none}}
+</style>
+</head>
+<body>
+<header><span class="chip" id="chip">D</span><div class="who"><h1 id="name">Droptown</h1><small id="sub">Your phone is part of the game</small></div><span class="num" id="coins" hidden></span></header>
+<div id="net" hidden role="status"></div>
+<main id="main"></main>
+<nav id="nav" hidden></nav>
+<script src="js/net.js"></script>
+<script>
+(function () {
+  'use strict';
+  var APP = 5; // goes up together with the number in js/ui.js: a phone that still shows an older page then reloads itself
+  var $ = function (i) { return document.getElementById(i); }, V = null, link = null, room, token, mode, seq = Date.now(), outbox = [], ends = 0, tab = 'now', heard = 0, shape = '', deal = { kind: 'give', to: null, n: 1, d: null, keep: false }, pickc = {}, late = false, woke = Date.now(), holding = false, lastBallot = null, wasTurn = false, guess = {}, rolling = null, stake = 2;
+  var LIGHT = { '#f2b41f': 1, '#ee7ab0': 1, '#19b3b0': 1, '#f58a3c': 1, '#f6f1e4': 1 };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function ink(c) { return LIGHT[c] ? '#142b38' : '#fff'; }
+  function hue(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : '#f0ae2b'; }
+  function chip(P, s) { return '<span class="chip ' + (s || '') + '" style="--c:' + hue(P.c) + ';--ct:' + ink(P.c) + '">' + esc(Array.from(P.n)[0].toUpperCase()) + '</span>'; }
+  function pic(id) { return '<span class="p" style="background-image:url(media/d-' + String(id).replace(/[^a-z]/g, '') + '.jpg)"></span>'; }
+  function coins(n) { return '<span class="coin"></span>' + n; }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  // ---------- talking to the TV: everything is repeated until the TV confirms it ----------
+  function say(m) { m.i = ++seq; m.tok = token; outbox.push({ m: m, t: 0 }); flush(); }
+  function flush() { var now = Date.now(); outbox.forEach(function (o) { if (now - o.t > 1300) { o.t = now; link.up(o.m); } }); }
+  function hello() { if (link) link.up({ k: 'hi', tok: token, v: V ? V.v : 0 }); }
+  function got(m) {
+    if (m.view && V && m.v < V.v && Date.now() - heard < 3000) return; heard = Date.now(); if (m.ack) outbox = outbox.filter(function (o) { return o.m.i > m.ack; });
+    if (m.left !== undefined && m.left !== null) ends = Date.now() + m.left;
+    if (m.view) { var was = V; V = m.view; V.v = m.v; changed(was); draw(); } status();
+  }
+  function status() { var bad = !link || Date.now() - heard > 14000; $('net').hidden = !bad || !room; if (bad) $('net').textContent = heard ? 'Reconnecting to the TV…' : 'Looking for the TV…'; }
+  function changed(was) {
+    if (V.app && V.app !== APP) { var tried = null; try { tried = sessionStorage.app; sessionStorage.app = V.app; } catch (e) { tried = '' + V.app; } if (tried !== '' + V.app) return location.reload(); }
+    if (V.ballot && !V.ballot.closed && V.ballot.id !== lastBallot) { lastBallot = V.ballot.id; tab = 'now'; buzz([90, 60, 90]); }
+    if ((V.bet && !(was && was.bet && was.bet.id === V.bet.id)) || (V.trick && !(was && was.trick)) || (V.offers.length > (was ? was.offers.length : 0))) { buzz(60); tab = V.offers.length > (was ? was.offers.length : 0) && !V.ballot ? 'deal' : 'now'; }
+    if (!V.roll || !was || !was.roll || was.roll.id !== V.roll.id) { rolling = null; if (V.roll) { buzz([50, 50, 120]); tab = 'now'; } } if ((V.dice && !(was && was.dice)) || (V.threw && !(was && was.threw))) tab = 'now';
+    if (V.bet && !(was && was.bet && was.bet.id === V.bet.id)) stake = V.bet.n;
+    if (V.yourTurn && !wasTurn) buzz(40); wasTurn = V.yourTurn; if (V.stage === 'cards' && !(was && was.stage === 'cards')) { tab = 'card'; guess = {}; }
+    var can = V.char && V.char.can, had = was && was.char && was.char.can; if (was && was.char && V.char && was.char.id !== V.char.id) pickc = {};
+    if (can) late = false; else if (pickc.open) { pickc = {}; late = !!V.char && !V.char.used; }
+    if (can && had && can.type === 'move' && JSON.stringify(can.list) !== JSON.stringify(had.list)) pickc = { open: pickc.open }; // the houses changed under the player's finger: choose again
+  }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  // ---------- screens ----------
+  function secs() { return Math.max(0, Math.ceil((ends - Date.now()) / 1000)); }
+  function clock() { var s = secs(); return '<span class="timer' + (s <= 10 ? ' low' : '') + '" data-clock>' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + '</span>'; }
+  function draw() {
+    if (holding) return; // never redraw under a finger that is holding the secret card open
+    var me = V && V.name ? V : null; $('name').textContent = me ? V.name : 'Droptown'; document.title = me ? V.name + ', Droptown' : 'Droptown phone';
+    $('chip').textContent = me ? Array.from(V.name)[0].toUpperCase() : 'D'; document.documentElement.style.setProperty('--c', me ? hue(V.color) : '#f0ae2b'); document.documentElement.style.setProperty('--ct', me ? ink(V.color) : '#142b38');
+    var play = me && V.stage !== 'lobby'; $('coins').hidden = !play; $('nav').hidden = !play; if (play) $('coins').innerHTML = coins(V.coins);
+    $('sub').textContent = !me ? 'Your phone is part of the game' : !play ? 'You are in' : V.stage === 'over' ? 'Game over' : V.round ? 'Round ' + V.round + ' of ' + V.rounds + (V.power > 1 ? ', your vote counts ×' + V.power : '') : 'Secret cards';
+    if (play) $('nav').innerHTML = [['now', V.ballot && !V.ballot.closed ? 'Vote' : V.bet ? 'Bet' : V.roll ? 'Roll' : 'Now'], ['card', 'Card'], ['deal', 'Deals'], ['clues', 'Clues'], ['city', 'City']].map(function (t) { var dot = (t[0] === 'now' && (V.ballot && !V.ballot.closed && V.ballot.vote === null || V.bet || V.roll || V.trick)) || (t[0] === 'deal' && V.offers.length); return '<button data-tab="' + t[0] + '" aria-current="' + (tab === t[0]) + '">' + t[1] + (dot ? '<span class="dot"></span>' : '') + '</button>'; }).join('');
+    var html = !room ? '<div class="mid"><h2>Scan the code on the TV</h2><p class="sub">The game on the TV shows a code that opens this page.</p></div>' : !V ? '<div class="mid"><h2>Looking for the game…</h2><p class="sub">' + (mode === 'local' ? 'Your phone must be on the same Wi-Fi as the game.' : 'Check that the game is open on the TV.') + '</p></div>' : !me ? join() : !play ? lobby() : { now: now, card: card, deal: deals, clues: clues, city: city }[tab]();
+    var m = $('main'), inp = document.activeElement, typed = inp && inp.id === 'nm' ? inp.value : null; if (html === shape) return; var top = m.scrollTop, same = m.dataset.tab === tab; shape = html; m.innerHTML = html; m.dataset.tab = tab; m.scrollTop = same ? top : 0;
+    if (typed !== null && $('nm')) { $('nm').value = typed; $('nm').focus(); }
+  }
+  function join() {
+    var free = V.seats || []; return '<h2>Who are you?</h2>' + (V.note ? '<div class="note warn">' + esc(V.note) + '</div>' : '') +
+      (free.length ? '<div class="people two">' + free.map(function (P, i) { return '<button class="person" data-claim="' + i + '">' + chip(P, 's') + '<span>' + esc(P.n) + (P.taken ? '<small>joined</small>' : '') + '</span></button>'; }).join('') + '</div>' : '') +
+      (V.open ? '<form id="jf" class="list"><label for="nm">' + (free.length ? 'Not on the list? Add yourself.' : 'Type your name to join.') + '</label><input id="nm" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Your name"><button class="btn go" type="submit">Join the game</button></form>' : '<p class="sub">The game has started. Pick your name to get your card.</p>');
+  }
+  function lobby() { return '<div class="mid">' + chip({ n: V.name, c: V.color }) + '<h2>You’re in, ' + esc(V.name) + '</h2><p class="sub">Look at the TV. When the game starts, your secret card appears here.</p><p class="sub">Keep this page open. If your phone locks itself, just unlock it.</p><button class="btn" data-do="leave" style="width:auto">That’s not me</button></div>'; }
+
+  function now() {
+    if (V.trick) return trick();
+    if (V.ballot) return ballot();
+    if (V.bet) return bet();
+    if (pickc.open && V.char && V.char.can) return using();
+    if (V.roll) return roll();
+    if (V.stage === 'over') return '<div class="mid"><h2>' + esc(V.end) + '</h2><p class="sub">Thanks for playing. Look at the TV for the final count.</p></div>';
+    if (V.dice) return '<div class="mid"><div class="dice">' + V.dice.map(die).join('') + '</div>' + (V.dice[0] === V.dice[1] ? '<h2>Doubles!</h2><p>You fly ' + V.dice[0] + ', earn ' + plural(V.dice[0], 'coin') + ', then do two different things.</p>' : '<h2>You rolled ' + V.dice[0] + ' and ' + V.dice[1] + '</h2><p>One die flies you, the other pays you.</p>') + '<p class="sub">Choose where you go on the TV.</p>' + myTurnChar() + '</div>';
+    if (V.threw) return '<div class="mid"><div class="dice">' + V.threw.d.map(die).join('') + '</div><h2>You rolled ' + (V.threw.d.length > 1 ? V.threw.d[0] + ' and ' + V.threw.d[1] : 'a ' + V.threw.d[0]) + '</h2><p>' + (V.threw.foe ? 'That makes ' + (V.threw.d[0] + V.threw.d[1]) + '. Now ' + esc(V.threw.foe) + ' rolls.' : V.threw.bust ? 'Bust! The pot is gone.' : V.threw.won === undefined ? 'Look at the TV.' : V.threw.won ? 'You win the duel!' : 'You lose the duel.') + '</p></div>';
+    var h = V.stage === 'cards' ? '<h2>Look at your secret card</h2><p>Your Home, your Rival and your character are on the Card page. Tell nobody the truth.</p><button class="btn go" data-tab="card">See my card</button>' :
+      '<h2>' + (V.yourTurn ? 'Your turn! Look at the TV.' : V.turn ? esc(V.turn) + '’s turn' : 'Look at the TV') + '</h2>' + (V.side ? '<div class="note' + (V.side.on ? ' good' : '') + '">Side bets are closed. ' + (V.side.on ? 'You bet ' + plural(V.side.n, 'coin') + ': ' + esc(V.side.on) + '.' : 'You have no bet on this.') + '</div>' : '') + myTurnChar() + queue();
+    if (V.sky) h += '<div class="note"><b>' + esc(V.sky.name) + '</b><p>' + esc(V.sky.text) + '</p></div>';
+    var red = V.city.filter(function (d) { return d.dz; }); if (red.length) h += '<h3>In danger right now</h3><div class="list">' + red.map(function (d) { return '<div class="item">' + pic(d.id) + '<div><h3>' + esc(d.name) + '</h3><p>Weight ' + d.w + (d.mine ? '. You have ' + plural(d.mine, 'house') + ' here' : '') + (d.storm ? '. Under the storm' : '') + '</p></div></div>'; }).join('') + '</div>';
+    return h;
+  }
+  function queue() { // who has been, who is playing and who is still to go
+    if (!V.line) return ''; var i = V.line.indexOf(V.me), away = i - V.at;
+    return '<div class="queue">' + V.line.map(function (p, k) { return '<span class="q' + (k < V.at ? ' done' : k === V.at ? ' now' : '') + '">' + chip(V.players[p], '') + '<small>' + (k < V.at ? '✓' : k === V.at ? 'Now' : k === V.at + 1 ? 'Next' : '') + '</small></span>'; }).join('') + '</div>' +
+      (away ? '<p class="when">' + (away < 0 ? 'Your turn is done this round.' : away === 1 ? 'You’re next!' : (away - 1) + (away === 2 ? ' player goes' : ' players go') + ' before you.') + '</p>' : '');
+  }
+  function ballot() {
+    var B = V.ballot, shut = B.closed || secs() <= 0;
+    if (shut) { var x = B.list.filter(function (d) { return d.d === B.vote; })[0]; return '<div class="mid"><h2>Votes are locked</h2>' + (x ? '<p>You voted for the <b>' + esc(x.name) + '</b>.</p>' : '<p>You picked nothing, so your vote doesn’t count this round.</p>') + '<p class="sub">Look at the TV.</p></div>'; }
+    return '<div class="top"><h2>' + (V.opposite ? 'Opposite Day: fewest votes falls' : 'Which one do we drop?') + '</h2>' + clock() + '</div>' +
+      B.list.map(function (d) { return '<button class="vote" data-vote="' + d.d + '" aria-pressed="' + (B.vote === d.d) + '">' + pic(d.id) + '<span class="t"><h3>' + esc(d.name) + '</h3><small>' + (d.mine ? 'You have ' + plural(d.mine, 'house') + ' here. ' : '') + 'Power: ' + esc(d.power) + '</small></span><span class="tick">' + (B.vote === d.d ? '✓' : '') + '</span></button>'; }).join('') +
+      (B.vote === null ? '<div class="note warn">Nothing picked yet. If time runs out, your vote doesn’t count.</div>' : '<div class="note good">Picked. You can still change it until the time is up.' + (V.power > 1 ? ' It counts ×' + V.power + '.' : '') + '</div>') +
+      '<button class="btn ' + (B.ready ? 'on' : '') + '" data-do="ready">' + (B.ready ? 'Done. Waiting for the others' : 'I’m done') + '</button><p class="sub">When everybody is done, the vote ends early.</p>';
+  }
+  var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function die(n) { return '<svg viewBox="0 0 60 60" role="img" aria-label="' + n + '"><rect x="1" y="1" width="58" height="58" rx="13" fill="#fffaf0" stroke="#dccaa3"/>' + PIPS[n].map(function (i) { return '<circle cx="' + (15 + i % 3 * 15) + '" cy="' + (15 + Math.floor(i / 3) * 15) + '" r="5.2" fill="#142b38"/>'; }).join('') + '</svg>'; }
+  function roll() { // the dice are thrown here and land on the TV
+    var R = V.roll, two = R.kind !== 'casino', faces = two ? die(5) + die(2) : die(R.rolls && V.threw ? V.threw.d[0] : 4), foe = esc(R.foe), need = R.beat + 1;
+    if (rolling) return '<div class="mid"><div class="dice go">' + faces + '</div><h2>' + (rolling.stop ? 'Taking the coins…' : 'Rolling…') + '</h2><p class="sub">Look at the TV.</p></div>';
+    var h = R.kind === 'roll' ? '<h2>Your turn. Roll the dice!</h2><p class="sub">Then choose where you fly on the TV.</p>' + myTurnChar() :
+      R.kind === 'duel' ? '<h2>Duel against ' + foe + '</h2><p>' + (!R.beat ? 'Highest total wins, and you win ties. You roll first.' : foe + ' has <b>' + R.beat + '</b>. ' + (need > 12 ? 'Nothing beats that, but roll anyway.' : 'You need <b>' + need + '</b>' + (need < 12 ? ' or more.' : '.'))) + '</p>' :
+      '<div class="top"><h2>' + (R.rolls ? (V.threw ? 'You rolled a ' + V.threw.d[0] : 'In the pot') : 'You are at the Casino') + '</h2>' + (R.rolls ? '<span class="timer" style="display:flex;align-items:center;gap:8px">' + coins(R.pot) + '</span>' : '') + '</div><p>3 to 6 adds to the pot. A 1 or 2 loses it all.</p>';
+    return h + '<button class="throw" data-do="roll"><span class="dice">' + faces + '</span>' + (R.kind === 'casino' && R.rolls ? 'Roll again' : 'Roll') + '</button>' + (R.kind === 'casino' && R.rolls ? '<button class="btn on" data-do="take" style="min-height:66px;font-size:21px">Take ' + plural(R.pot, 'coin') + '</button>' : '');
+  }
+  function bet() {
+    var b = V.bet; if (b.min === undefined) b.min = b.max = 2; if (b.broke) return '<div class="top"><h2>' + esc(b.q) + '</h2>' + clock() + '</div><p>You need ' + plural(b.min, 'coin') + ' to bet.</p>'; stake = Math.max(b.min, Math.min(stake, b.max)); if (b.min !== b.max) return '<div class="top"><h2>' + esc(b.q) + '</h2>' + clock() + '</div>' + (
+      '<div class="step"><button class="btn" data-stake="-1" aria-label="Bet less"' + (stake <= b.min ? ' disabled' : '') + '>−</button><span class="num">' + coins(stake) + '</span><button class="btn" data-stake="1" aria-label="Bet more"' + (stake >= b.max ? ' disabled' : '') + '>+</button></div>' +
+      [b.a, b.b].map(function (t, i) { return '<button class="btn ' + (b.mine === i ? 'on' : '') + '" data-bet="' + i + '" style="min-height:74px;font-size:21px">' + esc(t) + (b.mine === i ? ' ✓' : '') + '</button>'; }).join('') + '<button class="btn ' + (b.pass && b.mine === null ? 'on' : '') + '" data-bet="no">No bet</button>' +
+      (b.mine === null ? '<div class="note">Choose how much, then tap who wins. Guess right and you win the same again. ' + esc(b.ties) + ' wins ties.</div>' : '<div class="note good">You bet ' + plural(stake, 'coin') + ': ' + esc(b.mine ? b.b : b.a) + '. You can change it until the time is up.</div>')); return '<div class="top"><h2>' + esc(b.q) + '</h2>' + clock() + '</div><p>Bet ' + plural(b.min, 'coin') + '. Guess right and you win the same again.</p>' +
+      [b.a, b.b].map(function (t, i) { return '<button class="btn ' + (b.mine === i ? 'on' : '') + '" data-bet="' + i + '" style="min-height:74px;font-size:21px">' + esc(t) + (b.mine === i ? ' ✓' : '') + '</button>'; }).join('') + '<button class="btn ' + (b.pass ? 'on' : '') + '" data-bet="no">No bet</button>';
+  }
+
+  // the secret character
+  function charName() { return V.char ? V.char.name : ''; }
+  function trick() {
+    var T = V.char.can; return '<div class="top"><h2>Use your character now?</h2>' + (V.trickHeld ? '' : clock()) + '</div><div class="note"><b>' + esc(charName()) + '</b><p>' + esc(V.char.text) + '</p></div>' + target(T) + '<p class="sub">It works once. Everybody will see who you are.</p>';
+  }
+  function using() { return '<h2>Use your character now?</h2><div class="note"><b>' + esc(charName()) + '</b><p>' + esc(V.char.text) + '</p></div>' + target(V.char.can) + '<button class="btn" data-do="shutchar">Not now</button><p class="sub">It works once. Everybody will see who you are.</p>'; }
+  function myTurnChar() { // on your own turn, the page you are looking at says that your character can act. Its name stays hidden: somebody may be looking over your shoulder
+    var c = V.char; if (!c || c.used || c.auto) return ''; if (c.can && !V.trick) return '<button class="btn mychar" data-do="openchar">Use my character<small>' + (V.round === V.rounds ? 'Last round: now or never' : 'Once per game. Use it before you act.') + '</small></button>';
+    return late ? '<div class="note warn">That came too late. You still have your character.</div>' : c.why ? '<div class="note">' + esc(c.why) + '</div>' : '';
+  }
+  function target(T) {
+    function people(list, key) { return '<div class="people">' + list.map(function (p) { return '<button class="person" data-pc="' + key + '" data-v="' + p + '" aria-pressed="' + (pickc[key] === p) + '">' + chip(V.players[p], 's') + '<span>' + esc(V.players[p].n) + '</span></button>'; }).join('') + '</div>'; }
+    function places(list, key, label) { return '<select data-sel="' + key + '" aria-label="' + label + '"><option value="">' + label + '</option>' + list.map(function (d) { return '<option value="' + d + '"' + (pickc[key] === d ? ' selected' : '') + '>' + esc(V.city[d].name) + '</option>'; }).join('') + '</select>'; }
+    var h = '', ok = true;
+    if (T.type === 'player') { h = '<h3>Whose vote?</h3>' + people(T.list, 'x'); ok = T.list.indexOf(pickc.x) >= 0; }
+    if (T.type === 'district') { h = places(T.list, 'x', 'Choose a district'); ok = T.list.indexOf(pickc.x) >= 0; }
+    if (T.type === 'revote') { h = '<h3>Move whose vote?</h3>' + people(T.list, 'who') + (T.list.indexOf(pickc.who) >= 0 ? '<h3>To which district?</h3>' + T.to.map(function (d) { return '<button class="btn ' + (pickc.to === d ? 'on' : '') + '" data-pc="to" data-v="' + d + '"' + (T.votes[pickc.who] === d ? ' disabled' : '') + '>' + esc(V.city[d].name) + (T.votes[pickc.who] === d ? ' (now)' : '') + '</button>'; }).join('') : ''); ok = T.list.indexOf(pickc.who) >= 0 && T.to.indexOf(pickc.to) >= 0 && T.votes[pickc.who] !== pickc.to; }
+    if (T.type === 'move') { h = '<select data-sel="h" aria-label="Which house?"><option value="">Which house?</option>' + T.list.map(function (o, i) { return '<option value="' + i + '"' + (pickc.h === i ? ' selected' : '') + '>' + esc(V.players[o.p].n) + '’s house, ' + esc(V.city[o.d].name) + '</option>'; }).join('') + '</select>' + places(T.to.filter(function (d) { return !T.list[pickc.h] || T.list[pickc.h].d !== d; }), 'to', 'Move it where?'); ok = !!T.list[pickc.h] && T.to.indexOf(pickc.to) >= 0 && T.list[pickc.h].d !== pickc.to; }
+    return h + '<button class="btn go" data-do="char"' + (ok ? '' : ' disabled') + '>Reveal and use it</button>';
+  }
+  function chosen() { var T = V.char.can; return T.type === 'none' ? undefined : T.type === 'revote' ? { who: pickc.who, to: pickc.to } : T.type === 'move' ? { d: T.list[pickc.h].d, p: T.list[pickc.h].p, to: pickc.to } : pickc.x; }
+  function half(cls, id, b, h, p) { return '<div class="half ' + cls + '">' + (id ? pic(id) : '') + '<div><b>' + b + '</b><h2>' + esc(h) + '</h2><p>' + p + '</p></div></div>'; }
+  var SHUT = '<h2>Press and hold</h2><p>to see your secret card. Let go and it hides.</p>';
+  function face() {
+    var c = V.card; return half('sv', c.home.id, c.home.up ? 'Your Home. Save it.' : 'Your Home. It fell.', c.home.name, c.home.up ? '+' + c.homeEnd + ' coins if it still flies at the end.' : 'Your vote counts twice now.') + half('sk', c.rival.id, c.rival.up ? 'Your Rival. Sink it.' : 'Your Rival. It’s gone!', c.rival.name, c.rival.up ? '+' + c.rivalEnd + ' coins if it falls.' : '+' + c.rivalEnd + ' coins at the end.') +
+      (V.char ? half('ch', null, V.char.used ? 'Your character. Used.' : 'Your character', V.char.name, esc(V.char.text)) : '');
+  }
+  function card() {
+    var c = V.char, can = c && c.can, h = '<button class="hold" id="hold">' + SHUT + '</button>'; if (!c || c.auto) return h + (c && c.known ? '<p class="sub">Everybody knows you are the ' + esc(c.name) + '.</p>' : '');
+    if (c.used) return h + '<p class="sub">You have used your character.</p>';
+    if (pickc.open && can) return using();
+    return h + '<button class="btn" data-do="openchar"' + (can ? '' : ' disabled') + '>Use my character</button>' + (can ? '' : '<p class="sub">' + (c.why ? esc(c.why) : 'Not yet. When you can use it, a button also appears on the first page.') + '</p>');
+  }
+
+  function deals() {
+    if (V.stage === 'over') return '<div class="mid"><h2>No more deals</h2></div>';
+    var others = V.players.map(function (P, i) { return i; }).filter(function (i) { return i !== V.me; }), h = '';
+    V.offers.forEach(function (o) { var f = V.players[o.from]; h += '<div class="note warn"><h3>' + esc(f.n) + ' offers you a secret deal</h3><p>' + esc(f.n) + ' pays you <b>' + plural(o.n, 'coin') + '</b> if the <b>' + esc(V.city[o.d].name) + '</b> ' + (o.keep ? 'does not fall' : 'falls') + ' this round.</p><div class="row" style="margin-top:10px"><button class="btn go" data-ans="' + o.id + '" data-y="1">Accept</button><button class="btn" data-ans="' + o.id + '">No thanks</button></div></div>'; });
+    if (!V.dealsOpen) return h + '<div class="mid"><h2>Deals are closed</h2><p class="sub">' + (V.waits ? 'They open again when the duel is over.' : 'The city has landed.') + '</p></div>';
+    h += '<div class="seg"><button data-dk="give" aria-pressed="' + (deal.kind === 'give') + '">Give coins</button><button data-dk="secret" aria-pressed="' + (deal.kind === 'secret') + '">Secret deal</button></div>';
+    var secret = deal.kind === 'secret', max = Math.max(1, V.coins); deal.n = Math.max(1, Math.min(deal.n, max));
+    h += '<p class="sub">' + (secret ? 'A promise that pays by itself. Only the two of you see it, and nobody can break it.' : 'Goes across at once, and everybody sees it.') + '</p>';
+    if (secret && !V.canSecret) return h + '<div class="note">Secret deals open when the round starts, and close when a district falls.</div>' + mine();
+    h += '<div class="people">' + others.map(function (p) { return '<button class="person" data-to="' + p + '" aria-pressed="' + (deal.to === p) + '"' + (secret && V.players[p].cpu ? ' disabled' : '') + '>' + chip(V.players[p], 's') + '<span>' + esc(V.players[p].n) + '</span></button>'; }).join('') + '</div>';
+    h += '<div class="step"><button class="btn" data-n="-1" aria-label="Fewer">−</button><span class="num">' + coins(deal.n) + '</span><button class="btn" data-n="1" aria-label="More">+</button><button class="btn" data-n="5" aria-label="Five more">+5</button></div>';
+    if (secret) h += '<select data-dd aria-label="Which district?"><option value="">If this district…</option>' + V.city.map(function (d, i) { return d.up ? '<option value="' + i + '"' + (deal.d === i ? ' selected' : '') + '>' + esc(d.name) + (d.dz ? ' (in danger)' : '') + '</option>' : ''; }).join('') + '</select><div class="seg"><button data-keep="0" aria-pressed="' + !deal.keep + '">falls</button><button data-keep="1" aria-pressed="' + deal.keep + '">does not fall</button></div>';
+    var ok = deal.to !== null && V.coins > 0 && (!secret || (deal.d !== null && V.city[deal.d] && V.city[deal.d].up && !V.players[deal.to].cpu));
+    h += '<button class="btn go" data-do="deal"' + (ok ? '' : ' disabled') + '>' + (deal.to === null ? 'Pick a player' : secret ? 'Offer it to ' + esc(V.players[deal.to].n) : 'Give ' + deal.n + ' to ' + esc(V.players[deal.to].n)) + '</button>';
+    if (V.said) h += '<div class="note">' + esc(V.said) + '</div>'; return h + mine();
+  }
+  function mine() {
+    if (!V.deals.length) return ''; return '<h3>Your secret deals this round</h3><div class="list">' + V.deals.map(function (x) { return '<div class="item"><div><p>' + (x.from === V.me ? 'You pay ' + esc(V.players[x.to].n) : esc(V.players[x.from].n) + ' pays you') + ' ' + plural(x.n, 'coin') + ' if the ' + esc(V.city[x.d].name) + (x.keep ? ' does not fall' : ' falls') + '.' + (x.wait ? ' Waiting for an answer.' : '') + '</p></div></div>'; }).join('') + '</div>';
+  }
+  function clues() {
+    return '<h2>What everybody knows</h2><p class="sub">The guess is only on your phone.</p><div class="list">' + V.players.map(function (P, i) {
+      if (i === V.me) return ''; var votes = V.history.filter(function (h) { return h.votes[i] !== null; }).map(function (h) { return h.round + ': ' + esc(V.city[h.votes[i]].name) + (h.fell === h.votes[i] ? ' (fell)' : ''); });
+      return '<div class="item">' + chip(P, 's') + '<div><h3>' + esc(P.n) + (P.char ? '<span class="tag d">' + esc(P.char) + '</span>' : '') + '</h3><p>' + (P.homeless ? 'Home fell: ' + esc(P.homes[0]) : P.homes.length === 1 ? 'Home: ' + esc(P.homes[0]) : P.homes.length <= 5 ? 'Home: ' + P.homes.map(esc).join(', ') + '?' : 'Home: no idea yet') + (P.rival ? '. Rival: ' + esc(P.rival) : '') + '</p><p>' + (votes.length ? 'Votes by round: ' + votes.join(', ') : 'No votes yet') + '</p>' +
+        (P.homes.length > 1 ? '<select data-guess="' + i + '" aria-label="Your guess for ' + esc(P.n) + '" style="margin-top:7px;min-height:42px;font-size:15px"><option value="">My guess…</option>' + P.homes.map(function (n) { return '<option' + (guess[i] === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function city() { return '<h2>The city</h2><div class="list">' + V.city.map(function (d) { return '<div class="item' + (d.up ? '' : ' gone') + '">' + pic(d.id) + '<div><h3>' + esc(d.name) + (d.dz ? '<span class="tag">In danger</span>' : '') + '</h3><p>' + (d.up ? '<b>' + esc(d.power) + (/[!?]$/.test(d.power) ? '' : '.') + '</b> ' + esc(d.text) + ' Weight ' + d.w + (d.mine ? ', ' + plural(d.mine, 'house') + ' of yours' : '') + '.' : 'Fell.') + '</p></div></div>'; }).join('') + '</div>' + (V.cast.length ? '<h2>The characters</h2><p class="sub">Everybody has a different one of these.</p><div class="list">' + V.cast.map(function (c) { var who = V.players.filter(function (P) { return P.char === c.name; })[0]; return '<div class="item"><div><h3>' + esc(c.name) + (who ? '<span class="tag d">' + esc(who.n) + '</span>' : '') + '</h3><p>' + esc(c.text) + '</p></div></div>'; }).join('') + '</div>' : ''); }
+
+  // ---------- touches ----------
+  document.addEventListener('submit', function (e) { e.preventDefault(); var n = $('nm').value.trim(); if (n) { say({ k: 'join', name: n.slice(0, 12), fresh: true }); } });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (t.dataset.sel) { pickc[t.dataset.sel] = t.value === '' ? null : +t.value; if (V.trick) say({ k: 'hold' }); } if ('dd' in t.dataset) deal.d = t.value === '' ? null : +t.value; if (t.dataset.guess) guess[t.dataset.guess] = t.value; t.blur(); draw();
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !V && !b.dataset.tab) return; var D = b.dataset, a = D.do;
+    if (D.tab) tab = D.tab;
+    if (D.claim) { var P = V.seats[+D.claim]; if (P.taken && !confirm(P.n + ' already joined on another phone. Take over? The TV will tell everybody.')) return; say({ k: 'join', name: P.n }); }
+    if (D.vote && V.ballot && !V.ballot.closed && secs() > 0) { V.ballot.vote = V.ballot.vote === +D.vote ? null : +D.vote; V.ballot.ready = false; say({ k: 'vote', b: V.ballot.id, d: V.ballot.vote }); buzz(15); }
+    if (D.bet && V.bet) { if (D.bet === 'no') { V.bet.mine = null; V.bet.pass = true; } else { V.bet.mine = +D.bet; V.bet.pass = false; } say({ k: 'bet', b: V.bet.id, side: V.bet.mine, n: stake }); buzz(15); }
+    if (D.stake && V.bet) { stake = Math.max(V.bet.min, Math.min(V.bet.max, stake + +D.stake)); if (V.bet.mine !== null) say({ k: 'bet', b: V.bet.id, side: V.bet.mine, n: stake }); }
+    if ((a === 'roll' || a === 'take') && V.roll && !rolling) { rolling = { t: Date.now(), stop: a === 'take' }; say({ k: 'roll', r: V.roll.id, stop: a === 'take' }); buzz([20, 40, 20, 40, 20]); }
+    if (D.pc) { pickc[D.pc] = +D.v; if (D.pc === 'who') pickc.to = null; if (V.trick) say({ k: 'hold' }); }
+    if (D.dk) deal.kind = D.dk; if (D.to) deal.to = +D.to; if (D.n) deal.n = Math.max(1, Math.min(V.coins || 1, deal.n + +D.n)); if (D.keep) deal.keep = D.keep === '1';
+    if (D.ans) { say({ k: 'answer', id: D.ans, yes: D.y === '1' }); V.offers = V.offers.filter(function (o) { return o.id !== D.ans; }); }
+    if (a === 'ready' && V.ballot) { V.ballot.ready = !V.ballot.ready; say({ k: 'ready', b: V.ballot.id, on: V.ballot.ready }); }
+    if (a === 'leave') { say({ k: 'leave' }); }
+    if (a === 'openchar') pickc = { open: true }; if (a === 'shutchar') pickc = {};
+    if (a === 'char') { say({ k: 'char', target: chosen() }); V.trick = false; V.char.can = null; pickc = {}; }
+    if (a === 'deal') { if (deal.kind === 'give') say({ k: 'give', to: deal.to, n: deal.n }); else say({ k: 'offer', to: deal.to, n: deal.n, d: deal.d, keep: deal.keep }); V.said = 'Sent.'; deal.to = null; deal.n = 1; buzz(15); }
+    draw();
+  });
+  function open(e) { var h = e.target.closest && e.target.closest('#hold'); if (!h || !V || !V.card) return; e.preventDefault(); holding = true; h.innerHTML = face(); }
+  function shut() { if (!holding) return; holding = false; var h = $('hold'); if (h) h.innerHTML = SHUT; shape = ''; draw(); }
+  document.addEventListener('pointerdown', open); ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'].forEach(function (k) { window.addEventListener(k, shut); }); document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) open(e); }); document.addEventListener('keyup', shut);
+  function back() { if (!link) return; woke = Date.now(); link.wake(Date.now() - heard > 6000); hello(); awake(); } // the phone was locked, or lost the Wi-Fi for a while
+  document.addEventListener('visibilitychange', function () { shut(); if (!document.hidden) back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) back(); }); window.addEventListener('online', back);
+  var lockw = null; function awake() { try { if (navigator.wakeLock && !lockw) navigator.wakeLock.request('screen').then(function (l) { lockw = l; l.onrelease = function () { lockw = null; }; }, function () {}); } catch (e) {} } // only on https
+
+  // ---------- start ----------
+  async function start() {
+    var x = /^#([a-z0-9]{6,40})(?:\.([a-f0-9]{32}))?$/.exec(location.hash), how = await Net.detect(); mode = how.kind; if (!mode) { room = null; draw(); return; }
+    room = x ? x[1] : how.room; if (!room || (mode === 'relay' && !(x && x[2]))) { room = null; draw(); if (mode === 'local') setTimeout(start, 2500); return; }
+    token = store.get('droptown.seat.' + room); if (!token) { token = Net.random(12); store.set('droptown.seat.' + room, token); }
+    if (link) link.close(); link = Net.open({ kind: mode, room: room, key: x && x[2], token: token, on: got, state: function (up) { if (up) hello(); } }); draw(); hello(); awake();
+  }
+  window.addEventListener('hashchange', function () { V = null; heard = 0; start(); });
+  setInterval(function () { if (!link) return; if (Date.now() - Math.max(heard, woke) > 9000) back(); flush(); status(); // the TV answers every 4 seconds: when it goes quiet, dial again
+    if (rolling && Date.now() - rolling.t > 8000) { rolling = null; draw(); } // the TV never answered: offer the button again
+    var c = document.querySelector('[data-clock]'); if (c) { var s = secs(); c.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); c.classList.toggle('low', s <= 10); if (s <= 0 && V && V.ballot && tab === 'now') draw(); } }, 250);
+  setInterval(hello, 4000); window.PHONE = { get view() { return V; }, get tab() { return tab; } };
+  draw(); start();
+})();
+</script>
+</body>
+</html>
