@@ -77,6 +77,7 @@ Doubles: do two different things.
 | Turn order | `python3 tools/turntest.py` | The player list is right at every moment of whole games with 3, 7 and 10 players, and on phones |
 | Side bets | `python3 tools/betstest.py` | Bets reach every phone, also one that was locked, and nobody at the TV can cut them off |
 | Spying and unmasking | `python3 tools/cluetest.py` | Nobody is spied on twice, and a Home everybody knows cannot be unmasked |
+| The public link | `python3 tools/onlinetest.py` | Every file is online, two complete games with phones over the internet, a phone that loses its connection, and each relay on its own |
 | Phone rules | `python3 tools/phonerules.py` | Late votes, empty votes, secrets, deals, taken names, reloads and restarts |
 
 All prices and rewards are in one table at the top of `js/engine.js`. If you change them, run the balance report again, and update the numbers in the film.

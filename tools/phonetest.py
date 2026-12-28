@@ -4,6 +4,7 @@ import json, os, pathlib, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 root = pathlib.Path(__file__).resolve().parent.parent
 CASES = [(7, 7, 0, 5), (5, 3, 1, 5), (10, 8, 1, 5), (7, 5, 2, 7)]   # players, with phones, computers, rounds
+PACE = 'window.TEST_VOTE=1900;window.TEST_TRICK=600;window.TEST_BET=700;World.speed=60;'; LIMIT = 170
 
 def server(port):
     p = subprocess.Popen([sys.executable, str(root / 'play.py'), '--quiet'], env={**os.environ, 'PORT': str(port)}, stdout=subprocess.PIPE, text=True); out = ''
@@ -38,10 +39,10 @@ def one(i, out):
         ps = table(c, pc, tv, n, phones, cpu, 500 + i); joined = c.eval("document.querySelectorAll('.seat .on').length")
         if joined != phones: bad.append('joined %s of %s' % (joined, phones))
         c.eval((root / 'sim/monkey.js').read_text())
-        c.eval("window.TEST_VOTE=1900;window.TEST_TRICK=600;window.TEST_BET=700;World.speed=60;window.CHECK=[];document.querySelector('[data-len=\"%d\"]').click();document.querySelector('[data-a=start]').click();MONKEY(%d,1)" % (rounds, 31 + i))
+        c.eval(PACE + "window.CHECK=[];document.querySelector('[data-len=\"%d\"]').click();document.querySelector('[data-a=start]').click();MONKEY(%d,1)" % (rounds, 31 + i))
         for k, t in enumerate(ps): t.eval((root / 'sim/thumbs.js').read_text() + ';THUMBS(%d)' % (901 + k * 37 + i))
         t0 = time.time(); hist = {}; reloads = 0; r = {}
-        while time.time() - t0 < 170:
+        while time.time() - t0 < LIMIT:
             time.sleep(.35); r = c.eval("({log:MLOG,phase:GAME.state&&GAME.state.phase,round:GAME.state&&GAME.state.round,h:GAME.state&&GAME.state.history,b:GAME.ballot&&{id:GAME.ballot.id,closed:GAME.ballot.closed,v:GAME.ballot.votes,round:GAME.ballot.round}})")
             if r['b']: hist[r['b']['round']] = r['b']
             if reloads < 3 and time.time() - t0 > 4 + reloads * 5:   # a phone loses its page and comes back
