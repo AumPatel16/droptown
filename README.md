@@ -29,7 +29,7 @@ The game saves itself after every move. If the browser closes, choose **Resume**
 
 ## The link and the home version
 
-The link is this repository, served by GitHub Pages from the `main` branch. To host your own, copy the repository and choose **Settings > Pages > main > / (root)**.
+The link is this repository, served by GitHub Pages from the `main` branch.
 
 On the link, phones can join from anywhere, not only from the same Wi-Fi. A web page cannot talk to phones by itself, so there the messages travel through two free public relays (broker.emqx.io and broker.hivemq.com). They are encrypted with a key that is only in the code on the TV, so the relays cannot read them. Those relays are run by other companies and come without a guarantee. If they are ever down, use `play.py` or fingers.
 
@@ -90,4 +90,8 @@ All prices and rewards are in one table at the top of `js/engine.js`. If you cha
 - `media/` the video and district pictures
 - `tools/film.py` rebuilds the video, `tools/voice.py` records its narration
 
-The narrator is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open AI voice (Apache 2.0 licence, so public and commercial use is fine). The voice is `af_heart` at speed 0.95. The recorded lines are in `tools/voice/`. To change the wording, edit the script at the top of `tools/film.js`, run `tools/voice.py` (it lists the files it needs), then `tools/film.py`.
+The narrator is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open AI voice (Apache 2.0 licence). The voice is `af_heart` at speed 0.95. The recorded lines are in `tools/voice/`. To change the wording, edit the script at the top of `tools/film.js`, run `tools/voice.py` (it lists the files it needs), then `tools/film.py`.
+
+## Copyright
+
+Copyright © 2026 AumPatel16. All rights reserved. You are welcome to play at the link above, but not to copy, change, host or sell the game without written permission. See [LICENSE](LICENSE).
