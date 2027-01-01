@@ -8,6 +8,8 @@ The city floats, and it is falling. Every round the table votes one district out
 
 **[Play it in the browser](https://aumpatel16.github.io/droptown/)** on the computer that is connected to the TV. Press **Play**, and everybody scans the code with their phone.
 
+Only 4 or 5 of you? Try **[Droptown Small Table](https://aumpatel16.github.io/droptown/small/)**, a separate version with a smaller city and its own video. See [small/README.md](small/README.md).
+
 Or run it at home, on your own Wi-Fi:
 
     python3 play.py
