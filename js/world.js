@@ -22,7 +22,9 @@
   // Four districts across the back, four across the front, two down each side. A plain ring squeezes the side ones together
   // on screen, so their labels land on the neighbour in front.
   var SPOTS = [[4.3, -10], [12.4, -9.4], [16.6, -4.6], [16.9, 3.5], [11.5, 8.9], [3.9, 9.8]];
-  function islandPos(d) { var q = SPOTS[d < 6 ? d : 11 - d]; return [d < 6 ? q[0] : -q[0], 0, q[1]]; }
+  // The small table has nine: three across the back, two down each side, two across the front.
+  var SPOTS9 = [[0, -10.2], [9.2, -9.8], [16, -4.4], [14.6, 4.6], [5.2, 9.6], [-5.2, 9.6], [-14.6, 4.6], [-16, -4.4], [-9.2, -9.8]];
+  function islandPos(d) { if (board.length === 9) return [SPOTS9[d][0], 0, SPOTS9[d][1]]; var q = SPOTS[d < 6 ? d : 11 - d]; return [d < 6 ? q[0] : -q[0], 0, q[1]]; }
   function arc(k, n, r, spread) { var a = n === 1 ? 0 : -spread / 2 + spread * k / (n - 1); return [Math.sin(a) * r, 0, Math.cos(a) * r]; }
   function houseSlot(k) { var p = arc(k, 6, 1.42, 2.5); return p; }
 
@@ -261,7 +263,7 @@
   var board = E.range(12);                                    // which district stands in each place
   W.setBoard = function (b) { board = b || E.range(12); };
   W.reset = function (colors) {
-    isl = E.range(12).map(function (d) { return { alive: true, y: 0, rot: Q.id, houses: [], anvil: 0, glow: 0, s: 1, ph: d * 1.7, bob: 1 }; });
+    isl = board.map(function (_, d) { return { alive: true, y: 0, rot: Q.id, houses: [], anvil: 0, glow: 0, s: 1, ph: d * 1.7, bob: 1 }; });
     pawns = (colors || []).map(function (c) { return { c: GL.lin(c), d: 0, p: [0, -99, 0], hop: 0, tilt: 0 }; });
     parts = []; dice = []; state.storm = null; state.shield = null; state.stormA = 0; state.shieldA = 0; state.danger = []; state.spot = {}; state.colors = (colors || []).map(GL.lin);
     relink();
@@ -270,7 +272,7 @@
   // Put everything exactly where the saved game says, with no animation.
   W.sync = function (s) {
     W.setBoard(s.board);
-    if (pawns.length !== s.players.length) W.reset(s.players.map(function (p) { return p.color; }));
+    if (pawns.length !== s.players.length || isl.length !== board.length) W.reset(s.players.map(function (p) { return p.color; }));
     s.districts.forEach(function (D, d) {
       var I = isl[d]; I.alive = D.alive; I.y = D.alive ? 0 : -60; I.rot = Q.id; I.bob = 1; I.anvil = D.anvil / s.rules.anvil; I.houses = D.houses.map(function (o) { return { o: o, s: 1 }; });
     });
@@ -287,18 +289,18 @@
   function slot(d, k, n) { var p = islandPos(d), a = arc(k, n, 2.5, Math.min(2.7, .52 * (n - 1) + .0001)); return [p[0] + a[0], -.38 + (n > 5 && k % 2 ? .55 : 0), p[2] + a[2] * .92 + .05]; }
   function seat(dur) { // spread the balloons that share a district
     var ps = [];
-    E.range(12).forEach(function (d) { var here = pawns.filter(function (p) { return p.d === d && !p.moving; }); here.forEach(function (p, k) { var to = slot(d, k, here.length); if (!dur) p.p = to; else { var from = p.p.slice(); ps.push(tween(dur, function (t) { if (!p.moving) p.p = V.mix(from, to, t); })); } }); });
+    E.range(isl.length).forEach(function (d) { var here = pawns.filter(function (p) { return p.d === d && !p.moving; }); here.forEach(function (p, k) { var to = slot(d, k, here.length); if (!dur) p.p = to; else { var from = p.p.slice(); ps.push(tween(dur, function (t) { if (!p.moving) p.p = V.mix(from, to, t); })); } }); });
     return Promise.all(ps);
   }
   function relink() { // rope bridges between neighbours that still fly, chains to the middle
     links = [];
-    var up = E.range(12).filter(function (d) { return isl[d] && isl[d].alive; });
+    var up = E.range(isl.length).filter(function (d) { return isl[d] && isl[d].alive; });
     up.forEach(function (d, i) {
-      var e = up[(i + 1) % up.length], a = islandPos(d), b = islandPos(e), gap = (e - d + 12) % 12, len = V.len(V.sub(b, a)), dirv = V.norm(V.sub(b, a)), n = Math.max(2, Math.round((len - 4.5) / .36));
+      var e = up[(i + 1) % up.length], a = islandPos(d), b = islandPos(e), gap = (e - d + isl.length) % isl.length, len = V.len(V.sub(b, a)), dirv = V.norm(V.sub(b, a)), n = Math.max(2, Math.round((len - 4.5) / .36));
       var yaw = Math.atan2(-dirv[2], dirv[0]), mid = V.mul(V.add(a, b), .5), out = V.norm([mid[0] / 16, 0, mid[2] / 10]), bow = gap > 1 ? (gap - 1) * 1.5 : 0;
       for (var k = 0; k <= n; k++) { var t = k / n, q = V.add(V.add(a, V.mul(dirv, 2.25)), V.mul(dirv, (len - 4.5) * t)), sag = Math.sin(t * Math.PI); links.push({ kind: 'plank', p: [q[0] + out[0] * bow * sag, -.1 - sag * .25, q[2] + out[2] * bow * sag], q: Q.axis([0,1,0], yaw + Math.PI / 2 * 0), d: d }); }
     });
-    E.range(12).forEach(function (d) {
+    E.range(isl.length).forEach(function (d) {
       if (!isl[d] || !isl[d].alive) return;
       var b = islandPos(d), l = V.len(b), u = V.norm(b), a = V.mul(u, 3.9), n = Math.max(3, Math.round((l - 6) / .24)), yaw = Math.atan2(-u[2], u[0]);
       for (var k = 0; k <= n; k++) { var t = k / n; links.push({ kind: 'link', p: [a[0] + u[0] * (l - 6) * t, -.02 - Math.sin(t * Math.PI) * .45, a[2] + u[2] * (l - 6) * t], q: Q.mul(Q.axis([0,1,0], yaw), Q.axis([1,0,0], k % 2 ? Math.PI / 2 : 0)), d: d }); }

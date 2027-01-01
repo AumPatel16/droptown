@@ -1,6 +1,6 @@
 # Droptown
 
-A board game for one TV and 3 to 10 people. It is best with 5 to 8. A full game with 7 takes about 40 minutes.
+A board game for one TV and 3 to 10 people. It is best with 5 to 8, and groups of 3 to 5 get their own small table rules. A full game with 7 takes about 40 minutes.
 
 The city floats, and it is falling. Every round the table votes one district out of the sky. Its houses go with it, and so does its power, so each vote deletes a rule from the game. Everyone secretly has one district to save and one to sink.
 
@@ -51,6 +51,8 @@ On the link, phones can join from anywhere, not only from the same Wi-Fi. A web 
 - **Busk** for 2 coins. This is always possible.
 
 Doubles: do two different things.
+
+**Small table.** With 3 to 5 players the city has 9 districts and lands after 6 rounds (4 in a quick game). Everybody starts with one house where they stand, and houses pay 3 instead of 2. On the big city, a small group would often have a district to vote out that hurts nobody, and hardly anybody would visit the houses. The lobby shows a switch for this, so you can also play the original rules. The video explains the original rules.
 
 **The vote.** Three districts are in danger: the one under the storm and the two heaviest. Each house weighs 1 and an anvil weighs 3. Argue, bribe and lie, and vote before the time is up. No pick, no vote. Then the votes are shown, and a character such as the Ghost can still change them. The district with the most votes falls. The poorest player breaks ties, also when nobody voted.
 

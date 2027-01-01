@@ -6,6 +6,7 @@
 
   var RULES = {
     startCoins: 10,
+    startHouses: 0,       // houses each player owns before the first round, where they stand
     houseCost: 5,
     boomCost: 3,
     houseMax: 6,          // houses that fit in one district
@@ -38,6 +39,10 @@
     chInsurer: 4, chArchitect: 2, chTycoon: 1, chPickpocket: 1, chGambler: 5, chAcrobat: 5
   };
 
+  // Small table, for 3 to 5 players. On 12 districts most votes would have a choice that hurts nobody, and hardly anybody
+  // would land on your houses. A smaller city fixes the first, a house to start with and better tips the second.
+  var SMALL = { max: 5, places: 9, rounds: 6, quick: 4, rules: { startHouses: 1, tip: 3 } };
+
   // 18 districts; a game uses 12. The first 12, in this order, are the classic board from the video.
   var DISTRICTS = [
     { id: 'casino',      name: 'Casino',        kind: 'coins',  power: 'Push your luck',   text: 'Roll a die again and again to grow a pot. Stop any time to keep it. A 1 or 2 loses it all.' },
@@ -59,7 +64,7 @@
     { id: 'press',       name: 'Newspaper',     kind: 'info',   power: 'Front page',       text: 'Take 3 coins and print another player’s secret Rival for all to see.' },
     { id: 'fair',        name: 'Fairground',    kind: 'coins',  power: 'Beat the crowd',   text: 'Everybody rolls one die. Take 2 coins for each player you beat.' }
   ];
-  var N = 12;                                   // places on the board
+  var N = 12;                                   // places on the board, unless the game is set up with fewer
   var IDX = {};
   DISTRICTS.forEach(function (d, i) { IDX[d.id] = i; });
 
@@ -115,17 +120,19 @@
   function createGame(cfg) {
     var n = cfg.players.length;
     if (n < 3 || n > 10) throw new Error('Droptown needs 3 to 10 players');
+    var size = cfg.places || N, rounds = cfg.rounds || Math.min(7, size - 3);
+    if (rounds > size - 3) throw new Error('Too many rounds for this city'); // the last vote needs three districts in danger and one that can be shielded
     var s = {
-      v: 2, rng: (cfg.seed >>> 0) | 0, rounds: cfg.rounds || 7, rules: Object.assign({}, RULES, cfg.rules || {}),
+      v: 2, rng: (cfg.seed >>> 0) | 0, rounds: rounds, rules: Object.assign({}, RULES, cfg.rules || {}),
       round: 0, phase: 'round', first: 0, turn: 0, order: [],
       storm: null, shield: null, forecast: 'clear', deck: [],
       dice: null, dbl: false, clockUsed: false, extra: false, done: [], pot: null,
       nominees: null, tally: null, tied: null, winner: null, final: null,
       votes: null, powers: null, cut: null, bonus: null, duel: null, bets: {}, stakes: {}, deals: [],
-      board: range(N), history: [], fallen: [], players: [], districts: []
+      board: range(size), history: [], fallen: [], players: [], districts: []
     };
-    for (var d = 0; d < N; d++) s.districts.push({ alive: true, houses: [], anvil: 0 });
-    var spots = shuffle(s, range(N)), homes = dealSecrets(s, n, null), rivals = dealSecrets(s, n, homes);
+    for (var d = 0; d < size; d++) s.districts.push({ alive: true, houses: [], anvil: 0 });
+    var spots = shuffle(s, range(size)), homes = dealSecrets(s, n, null), rivals = dealSecrets(s, n, homes);
     for (var i = 0; i < n; i++) {
       s.players.push({
         name: cfg.players[i].name, color: cfg.players[i].color, cpu: !!cfg.players[i].cpu,
@@ -135,18 +142,20 @@
         stats: { tips: 0, lost: 0, stolen: 0, robbed: 0, unmasks: 0, sunk: 0, built: 0, bets: 0 }
       });
     }
+    for (var h = 0; h < s.rules.startHouses; h++) s.players.forEach(function (P, p) { s.districts[P.pos].houses.push(p); });
     if (cfg.board === 'mixed') s.board = dealBoard(s);
     if (cfg.chars) shuffle(s, CHARS.map(function (c) { return c.id; })).slice(0, n).forEach(function (c, i) { s.players[i].char = c; });
     s.deck = shuffle(s, FORECASTS.slice(1).map(function (f) { return f.id; }));
     s.first = Math.floor(rnd(s) * n);
     return s;
   }
-  // 12 of the 18 districts. Every kind of power is there, and neighbours are mixed so no stretch is all coins or all fights.
+  // 12 of the 18 districts, or 9. Every kind of power is there, and neighbours are mixed so no stretch is all coins or all fights.
   var LEAST = { coins: 2, fate: 2, attack: 2, move: 1, info: 1 };
   function dealBoard(s) {
+    var size = s.board.length;
     for (;;) {
-      var b = shuffle(s, range(DISTRICTS.length)).slice(0, N), kinds = b.map(function (k) { return DISTRICTS[k].kind; });
-      var twins = kinds.filter(function (k, i) { return k === kinds[(i + 1) % N]; }).length;
+      var b = shuffle(s, range(DISTRICTS.length)).slice(0, size), kinds = b.map(function (k) { return DISTRICTS[k].kind; });
+      var twins = kinds.filter(function (k, i) { return k === kinds[(i + 1) % size]; }).length;
       if (twins <= 1 && Object.keys(LEAST).every(function (k) { return kinds.filter(function (x) { return x === k; }).length >= LEAST[k]; })) return b;
     }
   }
@@ -159,7 +168,7 @@
   // At most two players share a Home (and at most two share a Rival); nobody's Rival is their own Home.
   function dealSecrets(s, n, avoid) {
     for (;;) {
-      var bag = shuffle(s, range(N).concat(range(N))).slice(0, n);
+      var bag = shuffle(s, range(s.districts.length).concat(range(s.districts.length))).slice(0, n);
       if (!avoid || bag.every(function (d, i) { return d !== avoid[i]; })) return bag;
     }
   }
@@ -167,13 +176,13 @@
 
   // ---------- questions about the state ----------
   function at(s, d) { return DISTRICTS[s.board[d]]; }
-  function alive(s) { return range(N).filter(function (d) { return s.districts[d].alive; }); }
+  function alive(s) { return range(s.districts.length).filter(function (d) { return s.districts[d].alive; }); }
   function weight(s, d) { return s.districts[d].houses.length + s.districts[d].anvil; }
   function current(s) { return s.order.length ? s.order[s.turn] : s.first; }
   function houseCost(s) { return s.forecast === 'boom' ? s.rules.boomCost : s.rules.houseCost; }
   function step(s, from, n, dir) {
-    var path = [], d = from;
-    while (path.length < n) { do { d = (d + dir + N) % N; } while (!s.districts[d].alive); path.push(d); }
+    var path = [], d = from, size = s.districts.length;
+    while (path.length < n) { do { d = (d + dir + size) % size; } while (!s.districts[d].alive); path.push(d); }
     return path;
   }
   function dir(s) { return s.forecast === 'headwind' ? -1 : 1; }
@@ -181,12 +190,12 @@
   // The three districts in danger right now. Always exactly 3 while 4 or more districts fly.
   // Storm first, then the two heaviest. Ties go to whichever is closest clockwise from the storm.
   function danger(s) {
-    var from = s.storm === null ? 0 : s.storm;
+    var from = s.storm === null ? 0 : s.storm, size = s.districts.length;
     var c = alive(s).filter(function (d) { return d !== s.shield; });
     var out = s.storm !== null && s.storm !== s.shield && s.districts[s.storm].alive ? [s.storm] : [];
     var sign = s.forecast === 'topsy' ? 1 : -1;
     c = c.filter(function (d) { return d !== out[0]; }).sort(function (a, b) {
-      return sign * (weight(s, a) - weight(s, b)) || ((a - from + N) % N) - ((b - from + N) % N);
+      return sign * (weight(s, a) - weight(s, b)) || ((a - from + size) % size) - ((b - from + size) % size);
     });
     return out.concat(c).slice(0, 3);
   }
@@ -679,7 +688,7 @@
   }
 
   root.Engine = {
-    RULES: RULES, DISTRICTS: DISTRICTS, IDX: IDX, N: N, CHARS: CHARS, CH: CH, at: at, upgrade: upgrade,
+    RULES: RULES, SMALL: SMALL, DISTRICTS: DISTRICTS, IDX: IDX, N: N, CHARS: CHARS, CH: CH, at: at, upgrade: upgrade,
     canDeal: canDeal, canBet: canBet, betRange: betRange, stake: stake, roller: roller, betsOpen: betsOpen, betMoves: betMoves, charTargets: charTargets, charMoves: charMoves, lastTricks: lastTricks, tallyNow: tallyNow, verdict: verdict, FORECASTS: FORECASTS, FC: FC,
     createGame: createGame, legalMoves: legalMoves, apply: apply, clone: clone,
     alive: alive, weight: weight, current: current, danger: danger, houseCost: houseCost, houseCount: houseCount,

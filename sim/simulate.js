@@ -5,7 +5,7 @@
   function rng(seed) { return function () { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function play(n, seed, styles) {
     var r = rng(seed * 7919 + 13), ps = E.range(n).map(function (i) { return { name: 'P' + i, color: i, cpu: true }; });
-    var s = E.createGame({ players: ps, seed: seed, rounds: C.rounds, rules: C.rules, board: C.board || 'mixed', chars: C.chars !== false }), tells = B.newTells(n);
+    var s = E.createGame({ players: ps, seed: seed, rounds: C.rounds, places: C.places, rules: C.rules, board: C.board || 'mixed', chars: C.chars !== false }), tells = B.newTells(n);
     var log = { act: {}, landed: {}, lead: [], moves: 0, tie: 0, unR: 0, unW: 0, bets: 0, used: {}, byP: E.range(n).map(function () { return {}; }), first: null };
     while (s.phase !== 'over') {
       var p = s.phase === 'tie' ? E.underdog(s) : E.current(s), mv, extra = [];
