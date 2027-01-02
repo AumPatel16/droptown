@@ -42,8 +42,8 @@ body:not(.playing) #players,body:not(.playing) #top,body:not(.playing) #dock,bod
 .pl .co{display:flex;align-items:center;gap:.7rem;font:700 3.75rem/1 var(--display);font-variant-numeric:tabular-nums}
 .coin{display:inline-block;width:2.5rem;height:2.5rem;border-radius:50%;background:radial-gradient(circle at 36% 32%,#ffe9a8 0 12%,var(--gold) 38%,#d18a15 100%);box-shadow:inset 0 0 0 .3rem rgba(255,240,190,.55);flex:none;vertical-align:-.35em}
 .pl .in{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;font-size:2.05rem;line-height:1.2;font-weight:600;color:var(--ink2);margin-top:.4rem}
-.pl .in .home{display:inline-flex;align-items:center;gap:.8rem;padding:.35rem 1.1rem .35rem .4rem;border-radius:.8rem;background:var(--ink);color:var(--paper);font:700 2.05rem/1.1 var(--display);white-space:nowrap}
-.pl .ch{display:inline-block;margin-left:1rem;padding:.3rem .8rem;border-radius:.6rem;background:#6b3fa8;color:#fff;font-size:1.8rem;vertical-align:.3rem}.pl .ch.used{background:#b9a9cf;color:var(--ink)}.pl .in .rv{color:var(--red)}.tag.g{background:#9a6a10;color:#fff}
+.pl .in .hs{display:inline-flex;align-items:center;gap:.7rem;white-space:nowrap}.pl .in .cl{flex-basis:100%;color:var(--ink)}.pl .in .home{display:inline-flex;align-items:center;gap:.8rem;padding:.35rem 1.1rem .35rem .4rem;border-radius:.8rem;background:var(--ink);color:var(--paper);font:700 2.05rem/1.1 var(--display);white-space:nowrap}
+.pl .ch{display:inline-block;font-family:var(--display);font-weight:700;line-height:1.1;padding:.3rem .8rem;border-radius:.6rem;background:#6b3fa8;color:#fff;font-size:1.8rem;vertical-align:.3rem}.pl .ch.used{background:#b9a9cf;color:var(--ink)}.pl .in .rv{color:var(--red)}.tag.g{background:#9a6a10;color:#fff}
 .pl .in .pic{width:3.2rem;height:3.2rem;border-radius:.6rem}
 .tag{padding:.25rem .8rem;border-radius:.6rem;font-size:1.87rem;font-weight:700;background:var(--ink);color:var(--paper)}
 .tag.r{background:var(--red);color:#fff}
@@ -113,6 +113,8 @@ body:not(.playing) #players,body:not(.playing) #top,body:not(.playing) #dock,bod
 #stage,#screen,#modal{position:fixed;inset:0;display:none;place-items:center}
 #stage.on,#screen.on,#modal.on{display:grid}
 #stage.on{background:rgba(10,28,40,.78);color:var(--paper);z-index:5}
+/* while the table votes, bets or hears a leak, the player list and its clues stay lit beside the scene */
+#stage.on:has(.poster,.betrows,.leaks){padding-left:42rem}body:has(#stage.on :is(.poster,.betrows,.leaks)) #players{z-index:6}
 .scene{text-align:center;max-width:170rem;padding:3rem}
 .scene h2{font-size:6rem}.scene .lead{font-size:3.28rem;margin-top:1.2rem}
 .row{display:flex;gap:2.4rem;justify-content:center;align-items:stretch;margin:3.4rem 0}

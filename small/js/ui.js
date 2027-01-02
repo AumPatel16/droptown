@@ -169,14 +169,15 @@
     var on = /roll|split|act|casino|duel/.test(S.phase) ? E.roller(S) : S.phase === 'tie' ? E.underdog(S) : -1;
     $('players').innerHTML = line.map(function (p) {
       var P = S.players[p], st = turnState(p), sus = E.suspects(S, p), info = '';
+      // The house count always comes first, and every clue stays on show, so nobody has to remember anything.
       if (P.homeless) info = D[P.home].name + ' fell <span class="tag r">Votes ×2</span>';
       else if (known(p)) info = '<span class="home">' + pic(P.home) + 'Home: ' + D[P.home].name + '</span>';
-      else if (sus.length <= 3) info = 'Home: ' + either(sus.map(function (d) { return D[d].name; })) + '?';
-      else if (sus.length <= 5) info = 'Home: 1 of ' + sus.length;
-      else info = plural(E.houseCount(S, p), 'house') + (P.cpu ? ', computer' : '');
+      else if (sus.length <= Math.max(3, ruledOut(p).length)) info = '<span class="cl">Home: ' + either(sus.map(function (d) { return D[d].name; })) + '?</span>';
+      else if (ruledOut(p).length) info = '<span class="cl">Home is not: ' + ruledOut(p).map(function (d) { return D[d].name; }).join(', ') + '</span>';
+      info = '<span class="hs"><span class="house" style="--c:' + P.color + '"></span>' + plural(E.houseCount(S, p), 'house') + (P.cpu ? ', computer' : '') + '</span>' + (P.charKnown ? '<span class="ch' + (P.charUsed ? ' used' : '') + '">' + the(P.char) + '</span>' : '') + info;
       if (P.rivalKnown) info += '<span class="rv">Rival: ' + D[P.rival].name + '</span>';
       if (P.shares) info += '<span class="tag g">' + plural(P.shares, 'share') + '</span>'; if (P.extra) info += '<span class="tag r">+' + plural(P.extra, 'vote') + '</span>';
-      return '<div class="pl' + (p === on ? ' on' : '') + (st ? ' t-' + st : '') + '" id="pl' + p + '" style="--c:' + P.color + '">' + chip(p) + (st === 'done' ? '<i class="tick" aria-hidden="true">✓</i>' : '') + (st ? '<span class="st">' + TURN[st] + '</span>' : '') + '<div class="nm">' + nm(p) + (P.charKnown ? '<span class="ch' + (P.charUsed ? ' used' : '') + '">' + the(P.char) + '</span>' : '') + '</div><div class="co"><span class="coin"></span><span class="cv">' + shown[p] + '</span></div><div class="in">' + info + '</div></div>';
+      return '<div class="pl' + (p === on ? ' on' : '') + (st ? ' t-' + st : '') + '" id="pl' + p + '" style="--c:' + P.color + '">' + chip(p) + (st === 'done' ? '<i class="tick" aria-hidden="true">✓</i>' : '') + (st ? '<span class="st">' + TURN[st] + '</span>' : '') + '<div class="nm">' + nm(p) + '</div><div class="co"><span class="coin"></span><span class="cv">' + shown[p] + '</span></div><div class="in">' + info + '</div></div>';
     }).join('');
     line.forEach(function (p) { var el = $('pl' + p), dy = was[p] === undefined ? 0 : was[p] - el.offsetTop; if (Math.abs(dy) > 30) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 700 / Math.min(4, W.speed), easing: 'cubic-bezier(.3,0,.2,1)' }); }); // a new round: everybody slides to their new place
   }
@@ -195,6 +196,7 @@
     labelEls = Array.from($('labels').children).map(function (el) { return { el: el, d: +el.dataset.d, w: el.offsetWidth, h: el.offsetHeight }; }); place();
   }
   function known(p) { var P = S.players[p]; return !P.homeless && (P.unmasked || E.suspects(S, p).length === 1); }
+  function ruledOut(p) { var sus = E.suspects(S, p); return E.alive(S).filter(function (d) { return sus.indexOf(d) < 0; }); } // flying districts that the clues say are not this player's Home
   function livesHere(d) { // once a Home is public, the board says whose it is
     var who = E.range(S.players.length).filter(function (p) { return known(p) && S.players[p].home === d; });
     return who.length ? '<span class="hm">' + who.map(function (p) { return '<i style="--c:' + S.players[p].color + '"></i>' + nm(p); }).join(' and ') + (who.length > 1 ? ' live here' : ' lives here') + '</span>' : '';
@@ -563,14 +565,14 @@
   function phoneView(seat) {
     var list = playing && S ? S.players : roster, name = seat.name, i = list.map(function (P) { return P.name; }).indexOf(name);
     if (i < 0 || list[i].cpu) return { name: null, note: seat.note || '', open: !!drawLobby && roster.length < E.SMALL.max, seats: list.filter(function (P) { return !P.cpu; }).map(function (P) { return { n: P.name, c: P.color, taken: Phones.has(P.name) }; }), offers: [], city: [] };
-    if (!playing) return { app: 5, name: name, color: list[i].color, stage: 'lobby', offers: [], city: [] };
+    if (!playing) return { app: 6, name: name, color: list[i].color, stage: 'lobby', offers: [], city: [] };
     var P = S.players[i], c = P.char && E.CH[P.char], dz = S.round && !/^(round|final|over)$/.test(S.phase) ? E.danger(S) : [], can = c && !busy ? E.charTargets(S, i) : null, on = /roll|split|act|casino|duel/.test(S.phase) ? E.roller(S) : -1;
     if (can && can.type === 'revote') can.votes = S.votes; if (c && c.when === 'reveal' && !trickWin) can = null;
     var mine = function (d) { return S.districts[d].houses.filter(function (o) { return o === i; }).length; };
     return {
-      app: 5, name: name, color: P.color, stage: S.phase === 'over' ? 'over' : S.round ? 'play' : 'cards', end: overText || 'The city has landed', me: i, round: S.round, rounds: S.rounds, coins: P.coins, power: E.votePower(S, i), opposite: S.forecast === 'opposite',
+      app: 6, name: name, color: P.color, stage: S.phase === 'over' ? 'over' : S.round ? 'play' : 'cards', end: overText || 'The city has landed', me: i, round: S.round, rounds: S.rounds, coins: P.coins, power: E.votePower(S, i), opposite: S.forecast === 'opposite',
       yourTurn: on === i, line: on >= 0 ? S.order : null, at: S.turn, turn: on >= 0 ? S.players[on].name : '', sky: S.round && S.forecast !== 'clear' ? { name: E.FC[S.forecast].name, text: E.FC[S.forecast].text } : null,
-      players: S.players.map(function (Q, q) { return { n: Q.name, c: Q.color, cpu: Q.cpu, homeless: Q.homeless, homes: E.suspects(S, q).map(function (d) { return D[d].name; }), rival: Q.rivalKnown ? D[Q.rival].name : '', char: Q.charKnown ? the(Q.char) : '' }; }),
+      players: S.players.map(function (Q, q) { return { n: Q.name, c: Q.color, cpu: Q.cpu, homeless: Q.homeless, homes: E.suspects(S, q).map(function (d) { return D[d].name; }), not: known(q) || Q.homeless ? [] : ruledOut(q).map(function (d) { return D[d].name; }), houses: E.houseCount(S, q), rival: Q.rivalKnown ? D[Q.rival].name : '', char: Q.charKnown ? the(Q.char) : '' }; }),
       card: { home: { id: D[P.home].id, name: D[P.home].name, up: S.districts[P.home].alive }, rival: { id: D[P.rival].id, name: D[P.rival].name, up: S.districts[P.rival].alive }, homeEnd: S.rules.homeEnd, rivalEnd: S.rules.rivalEnd },
       char: c ? { id: c.id, name: c.name, text: c.text, auto: c.when === 'auto', used: P.charUsed, known: P.charKnown, can: can, why: c.id === 'smuggler' && !P.charUsed && !can && !busy && on === i && /^(roll|split|act)$/.test(S.phase) ? 'Your character needs a house to move, and there are none in the city right now.' : '' } : null, trick: !!(trickWin && can && c.when === 'reveal'), trickHeld: !!(trickWin && trickWin.by === i),
       city: D.map(function (X, d) { return { id: X.id, name: X.name, power: X.power, text: X.text, up: S.districts[d].alive, w: E.weight(S, d), dz: dz.indexOf(d) >= 0, storm: S.storm === d, mine: mine(d) }; }),

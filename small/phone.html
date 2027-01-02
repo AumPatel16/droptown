@@ -84,7 +84,7 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 <script>
 (function () {
   'use strict';
-  var APP = 5; // goes up together with the number in js/ui.js: a phone that still shows an older page then reloads itself
+  var APP = 6; // goes up together with the number in js/ui.js: a phone that still shows an older page then reloads itself
   var $ = function (i) { return document.getElementById(i); }, V = null, link = null, room, token, mode, seq = Date.now(), outbox = [], ends = 0, tab = 'now', heard = 0, shape = '', deal = { kind: 'give', to: null, n: 1, d: null, keep: false }, pickc = {}, late = false, woke = Date.now(), holding = false, lastBallot = null, wasTurn = false, guess = {}, rolling = null, stake = 2;
   var LIGHT = { '#f2b41f': 1, '#ee7ab0': 1, '#19b3b0': 1, '#f58a3c': 1, '#f6f1e4': 1 };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -242,7 +242,7 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0}
   function clues() {
     return '<h2>What everybody knows</h2><p class="sub">The guess is only on your phone.</p><div class="list">' + V.players.map(function (P, i) {
       if (i === V.me) return ''; var votes = V.history.filter(function (h) { return h.votes[i] !== null; }).map(function (h) { return h.round + ': ' + esc(V.city[h.votes[i]].name) + (h.fell === h.votes[i] ? ' (fell)' : ''); });
-      return '<div class="item">' + chip(P, 's') + '<div><h3>' + esc(P.n) + (P.char ? '<span class="tag d">' + esc(P.char) + '</span>' : '') + '</h3><p>' + (P.homeless ? 'Home fell: ' + esc(P.homes[0]) : P.homes.length === 1 ? 'Home: ' + esc(P.homes[0]) : P.homes.length <= 5 ? 'Home: ' + P.homes.map(esc).join(', ') + '?' : 'Home: no idea yet') + (P.rival ? '. Rival: ' + esc(P.rival) : '') + '</p><p>' + (votes.length ? 'Votes by round: ' + votes.join(', ') : 'No votes yet') + '</p>' +
+      return '<div class="item">' + chip(P, 's') + '<div><h3>' + esc(P.n) + (P.char ? '<span class="tag d">' + esc(P.char) + '</span>' : '') + '</h3><p>' + plural(P.houses, 'house') + ' in the city</p><p>' + (P.homeless ? 'Home fell: ' + esc(P.homes[0]) : P.homes.length === 1 ? 'Home: ' + esc(P.homes[0]) : (P.homes.length <= 5 ? 'Home: ' + P.homes.map(esc).join(', ') + '?' : P.not.length ? 'Home is not: ' + P.not.map(esc).join(', ') : 'Home: no idea yet')) + (P.rival ? '. Rival: ' + esc(P.rival) : '') + '</p><p>' + (votes.length ? 'Votes by round: ' + votes.join(', ') : 'No votes yet') + '</p>' +
         (P.homes.length > 1 ? '<select data-guess="' + i + '" aria-label="Your guess for ' + esc(P.n) + '" style="margin-top:7px;min-height:42px;font-size:15px"><option value="">My guess…</option>' + P.homes.map(function (n) { return '<option' + (guess[i] === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' : '') + '</div></div>';
     }).join('') + '</div>';
   }
